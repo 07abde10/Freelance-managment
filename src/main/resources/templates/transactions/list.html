@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="fragments/header.html :: head"></head>
+<body class="bg-slate-50 min-h-screen font-sans">
+    <div th:replace="fragments/sidebar-nav :: navbar(active='transactions')"></div>
+
+    <div class="ml-72 flex flex-col h-screen">
+        <header class="h-16 border-b border-slate-200 bg-white/80 backdrop-blur sticky top-0 z-10 flex items-center justify-between px-6">
+            <div class="flex items-center gap-4">
+                <h1 class="text-lg font-bold text-slate-900">Argent</h1>
+                <div class="w-px h-5 bg-slate-300 mx-2"></div>
+                <span class="text-sm text-slate-500 font-mono" th:text="${#lists.size(transactions)}">0</span>
+            </div>
+            <div class="flex items-center gap-3">
+                <a th:href="@{/transactions/form}" class="px-3 py-2.5 text-sm font-medium text-white bg-tech-blue hover:bg-blue-700 rounded-lg shadow-blue transition-colors duration-200">Nouvelle transaction</a>
+                <a th:href="@{/logout}" class="px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 rounded-lg transition-colors border border-slate-200">Déconnexion</a>
+            </div>
+        </header>
+
+        <main class="flex-1 overflow-y-auto p-4 md:p-6">
+            <!-- KPI Row -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6 mb-4 md:mb-6">
+                <div class="bg-white rounded-2xl shadow-card border border-slate-200 p-4 md:p-6">
+                    <div class="text-meta text-green-600 mb-1">Revenus totaux</div>
+                    <div class="text-2xl md:text-3xl font-extrabold text-slate-900 font-mono" th:text="${revenusTotal}">0.00</div>
+                </div>
+                <div class="bg-white rounded-2xl shadow-card border border-slate-200 p-4 md:p-6">
+                    <div class="text-meta text-red-600 mb-1">Dépenses totales</div>
+                    <div class="text-2xl md:text-3xl font-extrabold text-slate-900 font-mono" th:text="${depensesTotal}">0.00</div>
+                </div>
+            </div>
+
+            <!-- Search bar -->
+            <div class="mb-4 md:mb-6 relative">
+                <div class="relative">
+                    <svg class="w-4 h-4 text-slate-400 absolute left-3 top-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                    <input type="text" id="search-transactions" placeholder="Rechercher une transaction…" class="w-full pl-10 pr-10 py-2.5 bg-white border border-slate-200 rounded-lg text-slate-900 focus:border-tech-blue focus:ring-2 focus:ring-blue-200 outline-none transition-colors" aria-label="Rechercher des transactions"/>
+                    <button type="button" id="clear-search-transactions" class="absolute right-3 top-3.5 text-slate-400 hover:text-slate-600 hidden" aria-label="Effacer la recherche">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                    </button>
+                </div>
+                <p class="text-meta text-slate-400 mt-1">Filtrer par description, type ou projet</p>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-card border border-slate-200 p-4 md:p-6">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-slate-200">
+                                <th class="pb-3 text-meta text-slate-400 font-sans">Date</th>
+                                <th class="pb-3 text-meta text-slate-400 font-sans">Type</th>
+                                <th class="pb-3 text-meta text-slate-400 font-sans text-right">Montant</th>
+                                <th class="pb-3 text-meta text-slate-400 font-sans">Projet</th>
+                                <th class="pb-3 text-meta text-slate-400 font-sans">Description</th>
+                                <th class="pb-3 text-meta text-slate-400 font-sans text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="transactions-table-body" class="divide-y divide-slate-100">
+                            <tr th:each="t : ${transactions}" class="hover:bg-slate-50 transition-colors" data-description="${t.description}" data-type="${t.type}">
+                                <td class="py-3 md:py-4 text-sm text-slate-800 font-mono" th:text="${t.date}">-</td>
+                                <td class="py-3 md:py-4">
+                                    <span th:class="${t.type == 'Revenu'} ? 'badge badge-green' : 'badge badge-red'" th:text="${t.type}">-</span>
+                                </td>
+                                <td class="py-3 md:py-4 text-sm text-slate-800 font-mono text-right" th:text="${t.montant}">-</td>
+                                <td class="py-3 md:py-4 text-sm text-slate-600" th:text="${projetNoms.get(t.projetId) != null ? projetNoms.get(t.projetId) : '-'}">-</td>
+                                <td class="py-3 md:py-4 text-sm text-slate-600" th:text="${t.description}">-</td>
+                                <td class="py-3 md:py-4 text-right">
+                                    <a th:href="@{/transactions/form(id=${t.id})}" class="text-sm font-medium text-tech-blue hover:underline mr-3" aria-label="Modifier cette transaction">Modifier</a>
+                                    <form th:action="@{/transactions/delete/{id}(id=${t.id})}" method="post" style="display:inline;" onsubmit="return confirm('Supprimer cette transaction ?')">
+                                        <button type="submit" class="text-sm font-medium text-red-600 hover:underline" aria-label="Supprimer cette transaction">Supprimer</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div th:if="${#lists.isEmpty(transactions)}" class="text-center py-12">
+                    <div class="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <svg class="w-8 h-8 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    </div>
+                    <h3 class="text-lg font-bold text-slate-900 mb-2">Aucune transaction trouvée</h3>
+                    <p class="text-slate-500 text-sm mb-6">Commencez par ajouter votre première transaction.</p>
+                    <a th:href="@{/transactions/form}" class="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-tech-blue rounded-lg shadow-blue hover:bg-blue-700 transition-colors">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                        Nouvelle transaction
+                    </a>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const searchInput = document.getElementById('search-transactions');
+        const clearBtn = document.getElementById('clear-search-transactions');
+        const tableBody = document.getElementById('transactions-table-body');
+        const rows = tableBody.querySelectorAll('tr');
+
+        function filterRows() {
+            const term = searchInput.value.toLowerCase().trim();
+            let visibleCount = 0;
+
+            rows.forEach(row => {
+                const description = row.getAttribute('data-description') || '';
+                const type = row.getAttribute('data-type') || '';
+                const matches = description.toLowerCase().includes(term) ||
+                               type.toLowerCase().includes(term);
+
+                if (matches) {
+                    row.style.display = '';
+                    visibleCount++;
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+
+            clearBtn.classList.toggle('hidden', term === '');
+
+            const emptyMsg = document.querySelector('div[th\\:if*="isEmpty"]');
+            if (emptyMsg) {
+                emptyMsg.style.display = visibleCount === 0 && term !== '' ? 'block' : 'none';
+                tableBody.parentElement.parentElement.style.display = visibleCount === 0 && term !== '' ? 'none' : '';
+            }
+        }
+
+        searchInput.addEventListener('input', filterRows);
+
+        clearBtn.addEventListener('click', () => {
+            searchInput.value = '';
+            clearBtn.classList.add('hidden');
+            filterRows();
+        });
+    </script>
+</body>
+</html>

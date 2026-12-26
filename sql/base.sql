@@ -1,0 +1,49 @@
+CREATE DATABASE IF NOT EXISTS freelance_db CHARACTER SET utf8mb4;
+USE freelance_db;
+
+CREATE TABLE IF NOT EXISTS client (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    nom VARCHAR(100) NOT NULL,
+    email VARCHAR(100),
+    telephone VARCHAR(30)
+);
+
+CREATE TABLE IF NOT EXISTS projet (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    nom VARCHAR(100) NOT NULL,
+    description VARCHAR(255),
+    budget DECIMAL(10,2) NOT NULL DEFAULT 0,
+    statut VARCHAR(20) NOT NULL,
+    date_limite DATE,
+    client_id INT,
+    FOREIGN KEY (client_id) REFERENCES client(id) ON DELETE SET NULL
+);
+
+-- type = 'Revenu' ou 'Depense'
+CREATE TABLE IF NOT EXISTS transactions (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    type VARCHAR(10) NOT NULL,
+    montant DECIMAL(10,2) NOT NULL,
+    date_transaction DATE NOT NULL,
+    description VARCHAR(255),
+    projet_id INT,
+    FOREIGN KEY (projet_id) REFERENCES projet(id) ON DELETE SET NULL
+);
+
+-- valeur est chiffree par l'application (AES), jamais en clair
+CREATE TABLE IF NOT EXISTS secret (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    titre VARCHAR(100) NOT NULL,
+    type VARCHAR(30) NOT NULL,
+    identifiant VARCHAR(100),
+    valeur TEXT NOT NULL,
+    projet_id INT,
+    FOREIGN KEY (projet_id) REFERENCES projet(id) ON DELETE SET NULL
+);
+
+-- une seule ligne : sert a verifier le mot de passe maitre
+CREATE TABLE IF NOT EXISTS coffre (
+    id INT PRIMARY KEY,
+    sel VARCHAR(50) NOT NULL,
+    controle VARCHAR(255) NOT NULL
+);
