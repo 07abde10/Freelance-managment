@@ -14,7 +14,7 @@
             <div class="form-grid">
                 <div class="field full">
                     <label for="nom">Nom *</label>
-                    <input type="text" id="nom" name="nom" th:value="${projet.nom}" required/>
+                    <input type="text" id="nom" name="nom" th:value="${projet.nom}" required pattern=".{2,}" title="Le nom doit contenir au moins 2 caractères."/>
                 </div>
                 <div class="field full">
                     <label for="description">Description</label>
@@ -29,13 +29,13 @@
                 </div>
                 <div class="field">
                     <label for="statut">Statut</label>
-                    <select id="statut" name="statut">
+                    <select id="statut" name="statut" required>
                         <option th:each="s : ${statuts}" th:value="${s}" th:selected="${projet.statut == s}" th:text="${s}">-</option>
                     </select>
                 </div>
                 <div class="field">
                     <label for="budget">Budget (€) *</label>
-                    <input type="text" id="budget" name="budget" th:value="${projet.budget}" required inputmode="decimal"/>
+                    <input type="text" id="budget" name="budget" th:value="${projet.budget}" required inputmode="decimal" pattern="[0-9]+([.,][0-9]{1,2})?" title="Veuillez entrer un montant valide (ex: 15000.00)."/>
                 </div>
                 <div class="field">
                     <label for="dateLimite">Date limite</label>

@@ -14,15 +14,15 @@
             <div class="form-grid">
                 <div class="field full">
                     <label for="nom">Nom *</label>
-                    <input type="text" id="nom" name="nom" th:value="${client.nom}" required/>
+                    <input type="text" id="nom" name="nom" th:value="${client.nom}" required pattern=".{2,}" title="Le nom doit contenir au moins 2 caractères."/>
                 </div>
                 <div class="field">
                     <label for="email">Email</label>
-                    <input type="email" id="email" name="email" th:value="${client.email}"/>
+                    <input type="email" id="email" name="email" th:value="${client.email}" pattern="[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}" title="Veuillez entrer un email valide."/>
                 </div>
                 <div class="field">
                     <label for="telephone">Téléphone</label>
-                    <input type="tel" id="telephone" name="telephone" th:value="${client.telephone}"/>
+                    <input type="tel" id="telephone" name="telephone" th:value="${client.telephone}" pattern="[0-9]{10}" title="Le téléphone doit contenir 10 chiffres."/>
                 </div>
             </div>
             <div class="form-actions">
