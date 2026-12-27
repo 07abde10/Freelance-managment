@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/header :: head}"></head>
+<body class="centered">
+    <main class="box">
+        <span th:replace="~{fragments/header :: logo}"></span>
+        <p class="alert" role="alert" th:text="${message}">Erreur inconnue</p>
+        <a class="btn" th:href="@{/}" onclick="if (history.length > 1) { history.back(); return false; }">Retour</a>
+    </main>
+</body>
+</html>

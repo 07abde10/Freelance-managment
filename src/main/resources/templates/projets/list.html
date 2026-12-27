@@ -1,126 +1,55 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="fragments/header.html :: head"></head>
-<body class="bg-slate-50 min-h-screen font-sans">
-    <div th:replace="fragments/sidebar-nav :: navbar(active='projets')"></div>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/header :: head}"></head>
+<body class="layout">
+    <aside th:replace="~{fragments/sidebar-nav :: navbar(active='projets')}"></aside>
 
-    <div class="ml-72 flex flex-col h-screen">
-        <header class="h-16 border-b border-slate-200 bg-white/80 backdrop-blur sticky top-0 z-10 flex items-center justify-between px-6">
-            <div class="flex items-center gap-4">
-                <h1 class="text-lg font-bold text-slate-900">Projets</h1>
-                <div class="w-px h-5 bg-slate-300 mx-2"></div>
-                <span class="text-sm text-slate-500 font-mono" th:text="${#lists.size(projets)}">0</span>
-            </div>
-            <div class="flex items-center gap-3">
-                <a th:href="@{/projets/form}" class="px-3 py-2.5 text-sm font-medium text-white bg-tech-blue hover:bg-blue-700 rounded-lg shadow-blue transition-colors duration-200">Nouveau projet</a>
-                <a th:href="@{/logout}" class="px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 rounded-lg transition-colors border border-slate-200">Déconnexion</a>
-            </div>
+    <main class="content">
+        <header class="page-header">
+            <h1>Projets</h1>
+            <a class="btn btn-primary" th:href="@{/projets/form}">Nouveau projet</a>
         </header>
 
-        <main class="flex-1 overflow-y-auto p-4 md:p-6">
-            <!-- Search bar -->
-            <div class="mb-4 md:mb-6 relative">
-                <div class="relative">
-                    <svg class="w-4 h-4 text-slate-400 absolute left-3 top-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
-                    <input type="text" id="search-projets" placeholder="Rechercher un projet…" class="w-full pl-10 pr-10 py-2.5 bg-white border border-slate-200 rounded-lg text-slate-900 focus:border-tech-blue focus:ring-2 focus:ring-blue-200 outline-none transition-colors" aria-label="Rechercher des projets"/>
-                    <button type="button" id="clear-search-projets" class="absolute right-3 top-3.5 text-slate-400 hover:text-slate-600 hidden" aria-label="Effacer la recherche">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-                    </button>
-                </div>
-                <p class="text-meta text-slate-400 mt-1">Filtrer par nom, client ou statut</p>
-            </div>
+        <input type="search" class="search" id="recherche" placeholder="Rechercher un projet" aria-label="Rechercher un projet" th:unless="${#lists.isEmpty(projets)}"/>
 
-            <div class="bg-white rounded-2xl shadow-card border border-slate-200 p-4 md:p-6">
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left border-collapse">
-                        <thead>
-                            <tr class="border-b border-slate-200">
-                                <th class="pb-3 text-meta text-slate-400 font-sans">Nom</th>
-                                <th class="pb-3 text-meta text-slate-400 font-sans">Client</th>
-                                <th class="pb-3 text-meta text-slate-400 font-sans text-right">Budget</th>
-                                <th class="pb-3 text-meta text-slate-400 font-sans">Statut</th>
-                                <th class="pb-3 text-meta text-slate-400 font-sans">Date limite</th>
-                                <th class="pb-3 text-meta text-slate-400 font-sans">Description</th>
-                                <th class="pb-3 text-meta text-slate-400 font-sans text-right">Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody id="projets-table-body" class="divide-y divide-slate-100">
-                            <tr th:each="p : ${projets}" class="hover:bg-slate-50 transition-colors" data-nom="${p.nom}" data-client="${clientNoms.get(p.clientId) != null ? clientNoms.get(p.clientId) : ''}" data-statut="${p.statut}">
-                                <td class="py-3 md:py-4 text-sm text-slate-800 font-medium" th:text="${p.nom}">-</td>
-                                <td class="py-3 md:py-4 text-sm text-slate-600" th:text="${clientNoms.get(p.clientId) != null ? clientNoms.get(p.clientId) : '-'}">-</td>
-                                <td class="py-3 md:py-4 text-sm text-slate-800 font-mono text-right" th:text="${p.budget}">-</td>
-                                <td class="py-3 md:py-4">
-                                    <span th:class="${p.statut == 'Terminé'} ? 'badge badge-green' : (${p.statut == 'En cours'} ? 'badge badge-blue' : 'badge badge-amber')" th:text="${p.statut}">-</span>
-                                </td>
-                                <td class="py-3 md:py-4 text-sm text-slate-600 font-mono" th:text="${p.dateLimite}">-</td>
-                                <td class="py-3 md:py-4 text-sm text-slate-600" th:text="${p.description}">-</td>
-                                <td class="py-3 md:py-4 text-right">
-                                    <a th:href="@{/projets/form(id=${p.id})}" class="text-sm font-medium text-tech-blue hover:underline mr-3" aria-label="Modifier ${p.nom}">Modifier</a>
-                                    <form th:action="@{/projets/delete/{id}(id=${p.id})}" method="post" style="display:inline;" onsubmit="return confirm('Supprimer ce projet ?')">
-                                        <button type="submit" class="text-sm font-medium text-red-600 hover:underline" aria-label="Supprimer ${p.nom}">Supprimer</button>
-                                    </form>
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-                <div th:if="${#lists.isEmpty(projets)}" class="text-center py-12">
-                    <div class="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                        <svg class="w-8 h-8 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 002 2z"></path></svg>
-                    </div>
-                    <h3 class="text-lg font-bold text-slate-900 mb-2">Aucun projet trouvé</h3>
-                    <p class="text-slate-500 text-sm mb-6">Commencez par ajouter votre premier projet.</p>
-                    <a th:href="@{/projets/form}" class="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-tech-blue rounded-lg shadow-blue hover:bg-blue-700 transition-colors">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
-                        Nouveau projet
-                    </a>
-                </div>
-            </div>
-        </main>
-    </div>
+        <div class="panel">
+            <table th:unless="${#lists.isEmpty(projets)}">
+                <thead>
+                    <tr>
+                        <th>Nom</th>
+                        <th>Client</th>
+                        <th>Statut</th>
+                        <th>Date limite</th>
+                        <th class="num">Budget</th>
+                        <th class="actions" aria-label="Actions"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="p : ${projets}">
+                        <td>
+                            <span>
+                                <span class="strong" th:text="${p.nom}">-</span>
+                                <span class="muted description" th:unless="${#strings.isEmpty(p.description)}" th:text="${p.description}"></span>
+                            </span>
+                        </td>
+                        <td data-label="Client" th:text="${clientNoms.get(p.clientId) != null ? clientNoms.get(p.clientId) : '-'}">-</td>
+                        <td data-label="Statut"><span class="status" th:classappend="${p.statut == 'Terminé' ? 'status-fini' : (p.statut == 'En cours' ? 'status-actif' : '')}" th:text="${p.statut}">-</span></td>
+                        <td class="date" data-label="Date limite" th:text="${p.dateLimite != null ? #temporals.format(p.dateLimite, 'dd/MM/yyyy') : '-'}">-</td>
+                        <td class="num" data-label="Budget" th:text="${#numbers.formatDecimal(p.budget, 1, 'WHITESPACE', 2, 'COMMA')} + ' €'">-</td>
+                        <td class="actions">
+                            <a class="link" th:href="@{/projets/form(id=${p.id})}" th:attr="aria-label=${'Modifier ' + p.nom}">Modifier</a>
+                            <form th:action="@{/projets/delete/{id}(id=${p.id})}" method="post" onsubmit="return confirm('Supprimer ce projet ?')">
+                                <button type="submit" class="link link-danger" th:attr="aria-label=${'Supprimer ' + p.nom}">Supprimer</button>
+                            </form>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <p class="empty" id="aucun-resultat" hidden>Aucun résultat.</p>
+            <p class="empty" th:if="${#lists.isEmpty(projets)}">Aucun projet pour le moment.</p>
+        </div>
+    </main>
 
-    <script>
-        const searchInput = document.getElementById('search-projets');
-        const clearBtn = document.getElementById('clear-search-projets');
-        const tableBody = document.getElementById('projets-table-body');
-        const rows = tableBody.querySelectorAll('tr');
-
-        function filterRows() {
-            const term = searchInput.value.toLowerCase().trim();
-            let visibleCount = 0;
-
-            rows.forEach(row => {
-                const nom = row.getAttribute('data-nom') || '';
-                const client = row.getAttribute('data-client') || '';
-                const statut = row.getAttribute('data-statut') || '';
-                const matches = nom.toLowerCase().includes(term) ||
-                               client.toLowerCase().includes(term) ||
-                               statut.toLowerCase().includes(term);
-
-                if (matches) {
-                    row.style.display = '';
-                    visibleCount++;
-                } else {
-                    row.style.display = 'none';
-                }
-            });
-
-            clearBtn.classList.toggle('hidden', term === '');
-
-            const emptyMsg = document.querySelector('div[th\\:if*="isEmpty"]');
-            if (emptyMsg) {
-                emptyMsg.style.display = visibleCount === 0 && term !== '' ? 'block' : 'none';
-                tableBody.parentElement.parentElement.style.display = visibleCount === 0 && term !== '' ? 'none' : '';
-            }
-        }
-
-        searchInput.addEventListener('input', filterRows);
-
-        clearBtn.addEventListener('click', () => {
-            searchInput.value = '';
-            clearBtn.classList.add('hidden');
-            filterRows();
-        });
-    </script>
+    <script th:src="@{/js/recherche.js}"></script>
 </body>
 </html>

@@ -63,17 +63,22 @@ public class SecretController {
     }
 
     @PostMapping("/save")
-    public String save(@RequestParam(name = "titre") String titre,
+    public String save(@RequestParam(name = "id", required = false) Integer id,
+                       @RequestParam(name = "titre") String titre,
                        @RequestParam(name = "type") String type,
                        @RequestParam(name = "identifiant", required = false) String identifiant,
                        @RequestParam(name = "valeur") String valeur,
                        @RequestParam(name = "projetId", required = false) Integer projetId,
                        HttpSession session) throws Exception {
         if (!autorise(session)) return "redirect:/login";
-        Secret s = new Secret(0, titre, type,
+        Secret s = new Secret(id == null ? 0 : id, titre, type,
                 identifiant != null ? identifiant.trim() : "",
                 valeur, projetId);
-        service.ajouter(s, cle(session));
+        if (s.getId() == 0) {
+            service.ajouter(s, cle(session));
+        } else {
+            service.modifier(s, cle(session));
+        }
         return "redirect:/secrets";
     }
 

@@ -1,53 +1,24 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="fragments/header.html :: head"></head>
-<body class="bg-slate-50 min-h-screen flex items-center justify-center px-4">
-    <div class="w-full max-w-md">
-        <div class="bg-white rounded-2xl shadow-card border border-slate-200 p-8">
-            <div class="text-center mb-8">
-                <div class="w-12 h-12 bg-tech-blue rounded-lg flex items-center justify-center mx-auto mb-4">
-                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
-                </div>
-                <h2 class="text-2xl font-bold text-slate-900 font-sans">Freelance Manager</h2>
-                <p class="text-meta text-slate-500 mt-1">Connexion au coffre</p>
-            </div>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/header :: head}"></head>
+<body class="centered">
+    <main class="box">
+        <span th:replace="~{fragments/header :: logo}"></span>
 
-            <div th:if="${erreur}" class="bg-red-50 border border-red-200 rounded-lg p-4 mb-6 text-sm text-red-700" th:text="${erreur}"></div>
+        <p class="box-text" th:if="${premierLancement}">Choisissez un mot de passe maître d'au moins 8 caractères. S'il est oublié, les secrets chiffrés sont perdus.</p>
+        <p class="alert" role="alert" th:if="${erreur}" th:text="${erreur}"></p>
 
-            <div th:if="${premierLancement}">
-                <div class="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6">
-                    <div class="flex items-start gap-3">
-                        <svg class="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4a1 1 0 00-1-1H5a1 1 0 00-1 1v4a1 1 0 001 1h1m8-9h1m-1 4a1 1 0 00-1 1v3a1 1 0 001 1h6a1 1 0 001-1V6a1 1 0 00-1-1H13a1 1 0 00-1 1z"></path></svg>
-                        <div>
-                            <div class="text-sm font-semibold text-blue-800">Premier lancement</div>
-                            <div class="text-xs text-blue-700 mt-1">Choisissez un mot de passe maître (8 caractères minimum). S'il est oublié, les secrets chiffrés sont perdus.</div>
-                        </div>
-                    </div>
-                </div>
-                <form th:action="@{/login}" method="post" class="space-y-4">
-                    <div>
-                        <label class="text-meta text-slate-500 block mb-1.5">Mot de passe maître</label>
-                        <input type="password" name="motDePasse" class="w-full px-3 py-2.5 bg-white border border-slate-200 rounded-lg text-slate-900 focus:border-tech-blue focus:ring-2 focus:ring-blue-200 outline-none transition-colors" required/>
-                    </div>
-                    <div>
-                        <label class="text-meta text-slate-500 block mb-1.5">Confirmer</label>
-                        <input type="password" name="confirmation" class="w-full px-3 py-2.5 bg-white border border-slate-200 rounded-lg text-slate-900 focus:border-tech-blue focus:ring-2 focus:ring-blue-200 outline-none transition-colors" required/>
-                    </div>
-                    <button type="submit" class="w-full bg-tech-blue hover:bg-blue-700 text-white font-semibold py-2.5 rounded-lg shadow-blue transition-colors duration-200">Créer le coffre</button>
-                </form>
+        <form th:action="@{/login}" method="post">
+            <div class="field">
+                <label for="motDePasse">Mot de passe maître</label>
+                <input type="password" id="motDePasse" name="motDePasse" th:attr="minlength=${premierLancement ? 8 : null}, autocomplete=${premierLancement ? 'new-password' : 'current-password'}" required autofocus/>
             </div>
-
-            <div th:unless="${premierLancement}">
-                <p class="text-meta text-slate-500 text-center mb-4">Saisissez votre mot de passe maître</p>
-                <form th:action="@{/login}" method="post" class="space-y-4">
-                    <div>
-                        <label class="text-meta text-slate-500 block mb-1.5">Mot de passe maître</label>
-                        <input type="password" name="motDePasse" class="w-full px-3 py-2.5 bg-white border border-slate-200 rounded-lg text-slate-900 focus:border-tech-blue focus:ring-2 focus:ring-blue-200 outline-none transition-colors" required/>
-                    </div>
-                    <button type="submit" class="w-full bg-tech-blue hover:bg-blue-700 text-white font-semibold py-2.5 rounded-lg shadow-blue transition-colors duration-200">Ouvrir</button>
-                </form>
+            <div class="field" th:if="${premierLancement}">
+                <label for="confirmation">Confirmer le mot de passe</label>
+                <input type="password" id="confirmation" name="confirmation" autocomplete="new-password" required/>
             </div>
-        </div>
-    </div>
+            <button type="submit" class="btn btn-primary" th:text="${premierLancement ? 'Créer le coffre' : 'Ouvrir'}">Ouvrir</button>
+        </form>
+    </main>
 </body>
 </html>

@@ -62,7 +62,8 @@ public class ProjetController {
     }
 
     @PostMapping("/save")
-    public String save(@RequestParam(name = "nom") String nom,
+    public String save(@RequestParam(name = "id", required = false) Integer id,
+                       @RequestParam(name = "nom") String nom,
                        @RequestParam(name = "description") String description,
                        @RequestParam(name = "budget") String budget,
                        @RequestParam(name = "statut") String statut,
@@ -70,10 +71,14 @@ public class ProjetController {
                        @RequestParam(name = "clientId", required = false) Integer clientId,
                        HttpSession session) throws Exception {
         if (!autorise(session)) return "redirect:/login";
-        Projet p = new Projet(0, nom, description,
+        Projet p = new Projet(id == null ? 0 : id, nom, description,
                 Outils.lireMontant(budget), statut,
                 Outils.lireDate(dateLimite), clientId);
-        service.ajouter(p);
+        if (p.getId() == 0) {
+            service.ajouter(p);
+        } else {
+            service.modifier(p);
+        }
         return "redirect:/projets";
     }
 

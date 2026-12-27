@@ -63,19 +63,24 @@ public class TransactionController {
     }
 
     @PostMapping("/save")
-    public String save(@RequestParam(name = "type") String type,
+    public String save(@RequestParam(name = "id", required = false) Integer id,
+                       @RequestParam(name = "type") String type,
                        @RequestParam(name = "montant") String montant,
                        @RequestParam(name = "date") String date,
                        @RequestParam(name = "description", required = false) String description,
                        @RequestParam(name = "projetId", required = false) Integer projetId,
                        HttpSession session) throws Exception {
         if (!autorise(session)) return "redirect:/login";
-        Transaction t = new Transaction(0, type,
+        Transaction t = new Transaction(id == null ? 0 : id, type,
                 Outils.lireMontant(montant),
                 Outils.lireDate(date),
                 description != null ? description.trim() : "",
                 projetId);
-        service.ajouter(t);
+        if (t.getId() == 0) {
+            service.ajouter(t);
+        } else {
+            service.modifier(t);
+        }
         return "redirect:/transactions";
     }
 

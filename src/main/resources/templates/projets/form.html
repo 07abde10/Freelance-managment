@@ -1,76 +1,52 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="fragments/header.html :: head"></head>
-<body class="bg-slate-50 min-h-screen font-sans">
-    <div th:replace="fragments/sidebar-nav :: navbar(active='projets')"></div>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/header :: head}"></head>
+<body class="layout">
+    <aside th:replace="~{fragments/sidebar-nav :: navbar(active='projets')}"></aside>
 
-    <div class="ml-72 flex flex-col h-screen">
-        <header class="h-16 border-b border-slate-200 bg-white/80 backdrop-blur sticky top-0 z-10 flex items-center justify-between px-6">
-            <div class="flex items-center gap-4">
-                <h1 class="text-lg font-bold text-slate-900" th:text="${projet.id == 0 ? 'Nouveau projet' : 'Modifier le projet'}">Projet</h1>
-                <div class="w-px h-5 bg-slate-300 mx-2"></div>
-                <a th:href="@{/projets}" class="text-sm font-medium text-slate-600 hover:text-slate-900">Retour à la liste</a>
-            </div>
-            <div class="flex items-center gap-3">
-                <a th:href="@{/logout}" class="px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 rounded-lg transition-colors border border-slate-200">Déconnexion</a>
-            </div>
+    <main class="content">
+        <header class="page-header">
+            <h1 th:text="${projet.id == 0 ? 'Nouveau projet' : 'Modifier le projet'}">Nouveau projet</h1>
         </header>
 
-        <main class="flex-1 overflow-y-auto p-4 md:p-6">
-            <div th:if="${param.error}" class="bg-red-50 border border-red-200 rounded-lg p-4 mb-6 text-sm text-red-700" role="alert" aria-live="assertive" th:text="${param.error}"></div>
-
-            <div class="max-w-3xl bg-white rounded-2xl shadow-card border border-slate-200 p-4 md:p-6">
-                <form th:action="@{/projets/save}" method="post" id="projetForm">
-                    <input type="hidden" name="id" th:value="${projet.id}"/>
-
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6">
-                        <div class="md:col-span-2">
-                            <label for="nom" class="text-meta text-slate-500 block mb-1.5">Nom <span class="text-red-500">*</span></label>
-                            <input type="text" id="nom" name="nom" class="w-full px-3 py-2.5 bg-white border border-slate-200 rounded-lg text-slate-900 focus:border-tech-blue focus:ring-2 focus:ring-blue-200 outline-none transition-colors" th:value="${projet.nom}" required aria-required="true"/>
-                        </div>
-                        <div>
-                            <label for="clientId" class="text-meta text-slate-500 block mb-1.5">Client</label>
-                            <select id="clientId" name="clientId" class="w-full px-3 py-2.5 bg-white border border-slate-200 rounded-lg text-slate-900 focus:border-tech-blue focus:ring-2 focus:ring-blue-200 outline-none transition-colors">
-                                <option value="" th:selected="${projet.clientId == null}">Aucun</option>
-                                <option th:each="c : ${clients}" th:value="${c.id}" th:selected="${projet.clientId != null && projet.clientId == c.id}" th:text="${c.nom}">-</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label for="budget" class="text-meta text-slate-500 block mb-1.5">Budget <span class="text-red-500">*</span></label>
-                            <input type="text" id="budget" name="budget" class="w-full px-3 py-2.5 bg-white border border-slate-200 rounded-lg text-slate-900 focus:border-tech-blue focus:ring-2 focus:ring-blue-200 outline-none transition-colors" th:value="${projet.budget}" required aria-required="true"/>
-                        </div>
-                        <div>
-                            <label for="statut" class="text-meta text-slate-500 block mb-1.5">Statut</label>
-                            <select id="statut" name="statut" class="w-full px-3 py-2.5 bg-white border border-slate-200 rounded-lg text-slate-900 focus:border-tech-blue focus:ring-2 focus:ring-blue-200 outline-none transition-colors">
-                                <option th:each="s : ${statuts}" th:value="${s}" th:selected="${projet.statut == s}" th:text="${s}">-</option>
-                            </select>
-                        </div>
-                        <div class="md:col-span-2">
-                            <label for="dateLimite" class="text-meta text-slate-500 block mb-1.5">Date limite (AAAA-MM-JJ)</label>
-                            <input type="date" id="dateLimite" name="dateLimite" class="w-full px-3 py-2.5 bg-white border border-slate-200 rounded-lg text-slate-900 focus:border-tech-blue focus:ring-2 focus:ring-blue-200 outline-none transition-colors" th:value="${projet.dateLimite}"/>
-                        </div>
-                        <div class="md:col-span-3">
-                            <label for="description" class="text-meta text-slate-500 block mb-1.5">Description</label>
-                            <input type="text" id="description" name="description" class="w-full px-3 py-2.5 bg-white border border-slate-200 rounded-lg text-slate-900 focus:border-tech-blue focus:ring-2 focus:ring-blue-200 outline-none transition-colors" th:value="${projet.description}"/>
-                        </div>
-                    </div>
-
-                    <hr class="my-6 border-slate-100"/>
-                    <div class="flex items-center gap-3">
-                        <button type="submit" class="px-4 py-2.5 text-sm font-medium text-white bg-tech-blue hover:bg-blue-700 rounded-lg shadow-blue transition-colors duration-200" id="submitBtn">Enregistrer</button>
-                        <a th:href="@{/projets}" class="px-4 py-2.5 text-sm font-medium text-slate-600 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 hover:text-slate-900 transition-colors">Annuler</a>
-                    </div>
-                </form>
+        <form class="form" th:action="@{/projets/save}" method="post">
+            <input type="hidden" name="id" th:value="${projet.id}"/>
+            <div class="form-grid">
+                <div class="field full">
+                    <label for="nom">Nom *</label>
+                    <input type="text" id="nom" name="nom" th:value="${projet.nom}" required/>
+                </div>
+                <div class="field full">
+                    <label for="description">Description</label>
+                    <input type="text" id="description" name="description" th:value="${projet.description}"/>
+                </div>
+                <div class="field">
+                    <label for="clientId">Client</label>
+                    <select id="clientId" name="clientId">
+                        <option value="">Aucun</option>
+                        <option th:each="c : ${clients}" th:value="${c.id}" th:selected="${projet.clientId != null and projet.clientId == c.id}" th:text="${c.nom}">-</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="statut">Statut</label>
+                    <select id="statut" name="statut">
+                        <option th:each="s : ${statuts}" th:value="${s}" th:selected="${projet.statut == s}" th:text="${s}">-</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="budget">Budget (€) *</label>
+                    <input type="text" id="budget" name="budget" th:value="${projet.budget}" required inputmode="decimal"/>
+                </div>
+                <div class="field">
+                    <label for="dateLimite">Date limite</label>
+                    <input type="date" id="dateLimite" name="dateLimite" th:value="${projet.dateLimite}"/>
+                </div>
             </div>
-        </main>
-    </div>
-
-    <script>
-        document.getElementById('projetForm').addEventListener('submit', function() {
-            const btn = document.getElementById('submitBtn');
-            btn.innerHTML = '<svg class="w-4 h-4 text-white animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg> Enregistrement...';
-            btn.disabled = true;
-        });
-    </script>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Enregistrer</button>
+                <a class="btn" th:href="@{/projets}">Annuler</a>
+            </div>
+        </form>
+    </main>
 </body>
 </html>

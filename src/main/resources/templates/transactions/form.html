@@ -1,72 +1,48 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="fragments/header.html :: head"></head>
-<body class="bg-slate-50 min-h-screen font-sans">
-    <div th:replace="fragments/sidebar-nav :: navbar(active='transactions')"></div>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/header :: head}"></head>
+<body class="layout">
+    <aside th:replace="~{fragments/sidebar-nav :: navbar(active='transactions')}"></aside>
 
-    <div class="ml-72 flex flex-col h-screen">
-        <header class="h-16 border-b border-slate-200 bg-white/80 backdrop-blur sticky top-0 z-10 flex items-center justify-between px-6">
-            <div class="flex items-center gap-4">
-                <h1 class="text-lg font-bold text-slate-900" th:text="${transaction.id == 0 ? 'Nouvelle transaction' : 'Modifier la transaction'}">Transaction</h1>
-                <div class="w-px h-5 bg-slate-300 mx-2"></div>
-                <a th:href="@{/transactions}" class="text-sm font-medium text-slate-600 hover:text-slate-900">Retour à la liste</a>
-            </div>
-            <div class="flex items-center gap-3">
-                <a th:href="@{/logout}" class="px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 rounded-lg transition-colors border border-slate-200">Déconnexion</a>
-            </div>
+    <main class="content">
+        <header class="page-header">
+            <h1 th:text="${transaction.id == 0 ? 'Nouvelle transaction' : 'Modifier la transaction'}">Nouvelle transaction</h1>
         </header>
 
-        <main class="flex-1 overflow-y-auto p-4 md:p-6">
-            <div th:if="${param.error}" class="bg-red-50 border border-red-200 rounded-lg p-4 mb-6 text-sm text-red-700" role="alert" aria-live="assertive" th:text="${param.error}"></div>
-
-            <div class="max-w-lg bg-white rounded-2xl shadow-card border border-slate-200 p-4 md:p-6">
-                <form th:action="@{/transactions/save}" method="post" id="transactionForm">
-                    <input type="hidden" name="id" th:value="${transaction.id}"/>
-
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6">
-                        <div>
-                            <label for="type" class="text-meta text-slate-500 block mb-1.5">Type</label>
-                            <select id="type" name="type" class="w-full px-3 py-2.5 bg-white border border-slate-200 rounded-lg text-slate-900 focus:border-tech-blue focus:ring-2 focus:ring-blue-200 outline-none transition-colors">
-                                <option th:each="t : ${types}" th:value="${t}" th:selected="${transaction.type == t}" th:text="${t}">-</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label for="montant" class="text-meta text-slate-500 block mb-1.5">Montant <span class="text-red-500">*</span></label>
-                            <input type="text" id="montant" name="montant" class="w-full px-3 py-2.5 bg-white border border-slate-200 rounded-lg text-slate-900 focus:border-tech-blue focus:ring-2 focus:ring-blue-200 outline-none transition-colors" th:value="${transaction.montant}" required aria-required="true"/>
-                        </div>
-                        <div>
-                            <label for="date" class="text-meta text-slate-500 block mb-1.5">Date <span class="text-red-500">*</span></label>
-                            <input type="date" id="date" name="date" class="w-full px-3 py-2.5 bg-white border border-slate-200 rounded-lg text-slate-900 focus:border-tech-blue focus:ring-2 focus:ring-blue-200 outline-none transition-colors" th:value="${transaction.date}" required aria-required="true"/>
-                        </div>
-                        <div>
-                            <label for="projetId" class="text-meta text-slate-500 block mb-1.5">Projet</label>
-                            <select id="projetId" name="projetId" class="w-full px-3 py-2.5 bg-white border border-slate-200 rounded-lg text-slate-900 focus:border-tech-blue focus:ring-2 focus:ring-blue-200 outline-none transition-colors">
-                                <option value="">Aucun</option>
-                                <option th:each="p : ${projets}" th:value="${p.id}" th:selected="${transaction.projetId != null && transaction.projetId == p.id}" th:text="${p.nom}">-</option>
-                            </select>
-                        </div>
-                        <div class="md:col-span-3">
-                            <label for="description" class="text-meta text-slate-500 block mb-1.5">Description</label>
-                            <input type="text" id="description" name="description" class="w-full px-3 py-2.5 bg-white border border-slate-200 rounded-lg text-slate-900 focus:border-tech-blue focus:ring-2 focus:ring-blue-200 outline-none transition-colors" th:value="${transaction.description}"/>
-                        </div>
-                    </div>
-
-                    <hr class="my-6 border-slate-100"/>
-                    <div class="flex items-center gap-3">
-                        <button type="submit" class="px-4 py-2.5 text-sm font-medium text-white bg-tech-blue hover:bg-blue-700 rounded-lg shadow-blue transition-colors duration-200" id="submitBtn">Enregistrer</button>
-                        <a th:href="@{/transactions}" class="px-4 py-2.5 text-sm font-medium text-slate-600 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 hover:text-slate-900 transition-colors">Annuler</a>
-                    </div>
-                </form>
+        <form class="form" th:action="@{/transactions/save}" method="post">
+            <input type="hidden" name="id" th:value="${transaction.id}"/>
+            <div class="form-grid">
+                <div class="field">
+                    <label for="type">Type</label>
+                    <select id="type" name="type">
+                        <option th:each="t : ${types}" th:value="${t}" th:selected="${transaction.type == t}" th:text="${t == 'Depense' ? 'Dépense' : t}">-</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="montant">Montant (€) *</label>
+                    <input type="text" id="montant" name="montant" th:value="${transaction.id == 0 ? '' : transaction.montant}" required inputmode="decimal"/>
+                </div>
+                <div class="field">
+                    <label for="date">Date *</label>
+                    <input type="date" id="date" name="date" th:value="${transaction.date}" required/>
+                </div>
+                <div class="field">
+                    <label for="projetId">Projet</label>
+                    <select id="projetId" name="projetId">
+                        <option value="">Aucun</option>
+                        <option th:each="p : ${projets}" th:value="${p.id}" th:selected="${transaction.projetId != null and transaction.projetId == p.id}" th:text="${p.nom}">-</option>
+                    </select>
+                </div>
+                <div class="field full">
+                    <label for="description">Description</label>
+                    <input type="text" id="description" name="description" th:value="${transaction.description}"/>
+                </div>
             </div>
-        </main>
-    </div>
-
-    <script>
-        document.getElementById('transactionForm').addEventListener('submit', function() {
-            const btn = document.getElementById('submitBtn');
-            btn.innerHTML = '<svg class="w-4 h-4 text-white animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg> Enregistrement...';
-            btn.disabled = true;
-        });
-    </script>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Enregistrer</button>
+                <a class="btn" th:href="@{/transactions}">Annuler</a>
+            </div>
+        </form>
+    </main>
 </body>
 </html>
