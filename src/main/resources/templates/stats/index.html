@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/header :: head}"></head>
+<body class="layout">
+    <aside th:replace="~{fragments/sidebar-nav :: navbar(active='stats')}"></aside>
+
+    <main class="content">
+        <header class="page-header">
+            <h1>Stats</h1>
+        </header>
+
+        <section class="stats stats-dense" aria-label="Résumé">
+            <div class="stat">
+                <div class="stat-label">Revenus</div>
+                <div class="stat-value" th:text="${#numbers.formatDecimal(revenus, 1, 'WHITESPACE', 2, 'COMMA')} + ' €'">0</div>
+            </div>
+            <div class="stat">
+                <div class="stat-label">Dépenses</div>
+                <div class="stat-value" th:text="${#numbers.formatDecimal(depenses, 1, 'WHITESPACE', 2, 'COMMA')} + ' €'">0</div>
+            </div>
+            <div class="stat">
+                <div class="stat-label">Solde</div>
+                <div class="stat-value" th:text="${#numbers.formatDecimal(solde, 1, 'WHITESPACE', 2, 'COMMA')} + ' €'">0</div>
+            </div>
+            <div class="stat">
+                <div class="stat-label">Marge</div>
+                <div class="stat-value" th:text="${#numbers.formatDecimal(marge, 1, 'WHITESPACE', 1, 'COMMA')} + ' %'">0</div>
+            </div>
+            <div class="stat">
+                <div class="stat-label">Budget total</div>
+                <div class="stat-value" th:text="${#numbers.formatDecimal(totalBudget, 1, 'WHITESPACE', 2, 'COMMA')} + ' €'">0</div>
+            </div>
+            <div class="stat">
+                <div class="stat-label">Reste à recevoir</div>
+                <div class="stat-value" th:text="${#numbers.formatDecimal(resteARecevoir, 1, 'WHITESPACE', 2, 'COMMA')} + ' €'">0</div>
+            </div>
+            <div class="stat">
+                <div class="stat-label">Projets</div>
+                <div class="stat-value" th:text="${totalProjets}">0</div>
+            </div>
+            <div class="stat">
+                <div class="stat-label">Clients</div>
+                <div class="stat-value" th:text="${nbClients}">0</div>
+            </div>
+        </section>
+
+        <section class="stats-section">
+            <div class="section-header">
+                <h2>Activité mensuelle</h2>
+            </div>
+            <div class="panel panel-padded">
+                <div class="chart-legend" th:unless="${#lists.isEmpty(moisChart.barres)}">
+                    <span class="legend-item"><span class="legend-dot legend-revenu"></span>Revenus</span>
+                    <span class="legend-item"><span class="legend-dot legend-depense"></span>Dépenses</span>
+                </div>
+                <div class="chart-scroll" th:unless="${#lists.isEmpty(moisChart.barres)}">
+                    <svg class="chart-svg" viewBox="0 0 640 190" role="img" aria-label="Revenus et dépenses par mois">
+                        <g th:each="g : ${moisChart.grille}">
+                            <line class="grid-line" th:x1="${moisChart.gauche}" th:x2="${moisChart.droite}" th:y1="${g.y}" th:y2="${g.y}"></line>
+                            <text class="axis-label" x="44" th:y="${g.y}" dy="4" text-anchor="end" th:text="${g.label}">0</text>
+                        </g>
+                        <g th:each="b : ${moisChart.barres}">
+                            <rect class="chart-bar chart-bar-revenu" th:x="${b.xRevenu}" th:y="${b.yRevenu}" th:width="${b.largeur}" th:height="${b.hRevenu}" rx="2">
+                                <title th:text="${b.tooltipRevenu}">Revenus</title>
+                            </rect>
+                            <rect class="chart-bar chart-bar-depense" th:x="${b.xDepense}" th:y="${b.yDepense}" th:width="${b.largeur}" th:height="${b.hDepense}" rx="2">
+                                <title th:text="${b.tooltipDepense}">Dépenses</title>
+                            </rect>
+                            <text class="x-label" th:x="${b.centre}" y="182" text-anchor="middle" th:text="${b.label}">Mois</text>
+                        </g>
+                    </svg>
+                </div>
+                <p class="empty" th:if="${#lists.isEmpty(moisChart.barres)}">Aucune transaction pour le moment.</p>
+            </div>
+        </section>
+
+        <div class="stats-grid">
+            <section class="stats-section">
+                <div class="section-header">
+                    <h2>Dépenses par projet</h2>
+                </div>
+                <div class="panel panel-padded">
+                    <div class="donut-layout" th:unless="${#lists.isEmpty(depensesParProjet)}">
+                        <svg class="donut" viewBox="0 0 128 128" role="img" aria-label="Dépenses par projet">
+                            <circle class="donut-track" cx="64" cy="64" r="50"></circle>
+                            <g th:each="d : ${depensesParProjet}">
+                                <circle th:if="${d.plein}" class="donut-slice" cx="64" cy="64" r="50" th:stroke="${d.couleur}">
+                                    <title th:text="${d.tooltip}">Dépense</title>
+                                </circle>
+                                <path th:unless="${d.plein}" class="donut-slice" th:d="${d.chemin}" th:stroke="${d.couleur}">
+                                    <title th:text="${d.tooltip}">Dépense</title>
+                                </path>
+                            </g>
+                            <text class="donut-label" x="64" y="59" text-anchor="middle">Dépenses</text>
+                            <text class="donut-value" x="64" y="75" text-anchor="middle" th:text="${totalDepensesCentre}">0 €</text>
+                        </svg>
+                        <ul class="donut-legend">
+                            <li th:each="d : ${depensesParProjet}">
+                                <span class="legend-dot" th:style="|background:${d.couleur}|"></span>
+                                <span class="donut-legend-name" th:text="${d.nom}">Projet</span>
+                                <span class="donut-legend-value" th:text="${#numbers.formatDecimal(d.montant, 1, 'WHITESPACE', 2, 'COMMA')} + ' €'">0 €</span>
+                                <span class="muted donut-legend-part" th:text="|(${d.part} %)|">(0 %)</span>
+                            </li>
+                        </ul>
+                    </div>
+                    <p class="empty" th:if="${#lists.isEmpty(depensesParProjet)}">Aucune dépense pour le moment.</p>
+                </div>
+            </section>
+
+            <section class="stats-section">
+                <div class="section-header">
+                    <h2>Projets par statut</h2>
+                </div>
+                <div class="panel panel-padded">
+                    <div class="donut-layout" th:unless="${#lists.isEmpty(statutsProjets)}">
+                        <svg class="donut" viewBox="0 0 128 128" role="img" aria-label="Projets par statut">
+                            <circle class="donut-track" cx="64" cy="64" r="50"></circle>
+                            <g th:each="s : ${statutsProjets}">
+                                <circle th:if="${s.plein}" class="donut-slice" cx="64" cy="64" r="50" th:stroke="${s.couleur}">
+                                    <title th:text="${s.tooltip}">Statut</title>
+                                </circle>
+                                <path th:unless="${s.plein}" class="donut-slice" th:d="${s.chemin}" th:stroke="${s.couleur}">
+                                    <title th:text="${s.tooltip}">Statut</title>
+                                </path>
+                            </g>
+                            <text class="donut-label" x="64" y="59" text-anchor="middle">Projets</text>
+                            <text class="donut-value" x="64" y="75" text-anchor="middle" th:text="${totalProjets}">0</text>
+                        </svg>
+                        <ul class="donut-legend">
+                            <li th:each="s : ${statutsProjets}">
+                                <span class="legend-dot" th:style="|background:${s.couleur}|"></span>
+                                <span class="donut-legend-name" th:text="${s.statut}">Statut</span>
+                                <span class="donut-legend-value" th:text="${s.nombre == 1 ? s.nombre + ' projet' : s.nombre + ' projets'}">0 projet</span>
+                                <span class="muted donut-legend-part" th:text="|(${s.pct} %)|">(0 %)</span>
+                            </li>
+                        </ul>
+                    </div>
+                    <p class="empty" th:if="${#lists.isEmpty(statutsProjets)}">Aucun projet pour le moment.</p>
+                </div>
+            </section>
+        </div>
+
+        <div class="stats-grid">
+            <section class="stats-section">
+                <div class="section-header">
+                    <h2>Revenus par client</h2>
+                </div>
+                <div class="panel panel-padded">
+                    <div class="rank-list" th:unless="${#lists.isEmpty(clientsStats)}">
+                        <div class="rank-row" th:each="c : ${clientsStats}">
+                            <div class="rank-head">
+                                <span class="strong rank-name" th:text="${c.nom}">Client</span>
+                                <span class="muted" th:text="${c.nbProjets == 1 ? c.nbProjets + ' projet' : c.nbProjets + ' projets'}">0 projet</span>
+                                <span class="rank-value" th:text="${#numbers.formatDecimal(c.revenus, 1, 'WHITESPACE', 2, 'COMMA')} + ' €'">0 €</span>
+                                <span class="muted" th:text="${#numbers.formatDecimal(c.part, 1, 'WHITESPACE', 1, 'COMMA')} + ' %'">0 %</span>
+                            </div>
+                            <div class="bar-track">
+                                <div class="bar bar-actif" th:style="|width:${c.pct}%|"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="empty" th:if="${#lists.isEmpty(clientsStats)}">Aucun client avec projet pour le moment.</p>
+                </div>
+            </section>
+
+            <section class="stats-section">
+                <div class="section-header">
+                    <h2>Plus grosses dépenses</h2>
+                </div>
+                <div class="panel panel-padded">
+                    <ul class="data-list" th:unless="${#lists.isEmpty(topDepenses)}">
+                        <li th:each="t : ${topDepenses}">
+                            <div class="data-main">
+                                <span class="strong" th:text="${t.description}">-</span>
+                                <span class="muted" th:text="|${t.date} · ${t.projet}|">-</span>
+                            </div>
+                            <span class="num">- <span th:text="${#numbers.formatDecimal(t.montant, 1, 'WHITESPACE', 2, 'COMMA')} + ' €'">0 €</span></span>
+                        </li>
+                    </ul>
+                    <p class="empty" th:if="${#lists.isEmpty(topDepenses)}">Aucune dépense pour le moment.</p>
+                </div>
+            </section>
+        </div>
+
+        <section class="stats-section">
+            <div class="section-header">
+                <h2>Rentabilité des projets</h2>
+            </div>
+            <div class="panel">
+                <table class="table-compact" th:unless="${#lists.isEmpty(rentabiliteProjets)}">
+                    <thead>
+                        <tr>
+                            <th>Projet</th>
+                            <th>Client</th>
+                            <th>Statut</th>
+                            <th class="num">Budget</th>
+                            <th class="num">Revenus</th>
+                            <th class="num">Dépenses</th>
+                            <th class="num">Solde</th>
+                            <th class="num">Marge</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="p : ${rentabiliteProjets}">
+                            <td class="strong" th:text="${p.nom}">-</td>
+                            <td data-label="Client" th:text="${p.client}">-</td>
+                            <td data-label="Statut"><span class="status" th:classappend="${p.classe}" th:text="${p.statut}">-</span></td>
+                            <td class="num" data-label="Budget" th:text="${#numbers.formatDecimal(p.budget, 1, 'WHITESPACE', 2, 'COMMA')} + ' €'">-</td>
+                            <td class="num" data-label="Revenus" th:text="${#numbers.formatDecimal(p.revenus, 1, 'WHITESPACE', 2, 'COMMA')} + ' €'">-</td>
+                            <td class="num" data-label="Dépenses" th:text="${#numbers.formatDecimal(p.depenses, 1, 'WHITESPACE', 2, 'COMMA')} + ' €'">-</td>
+                            <td class="num" data-label="Solde" th:classappend="${p.solde.signum() >= 0 ? 'positive' : ''}" th:text="${#numbers.formatDecimal(p.solde, 1, 'WHITESPACE', 2, 'COMMA')} + ' €'">-</td>
+                            <td class="num" data-label="Marge" th:text="${p.marge != null ? #numbers.formatDecimal(p.marge, 1, 'WHITESPACE', 1, 'COMMA') + ' %' : '—'}">-</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <p class="empty" th:if="${#lists.isEmpty(rentabiliteProjets)}">Aucun projet pour le moment.</p>
+            </div>
+        </section>
+    </main>
+</body>
+</html>
