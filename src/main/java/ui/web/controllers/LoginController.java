@@ -16,7 +16,8 @@ public class LoginController {
 
     @GetMapping("/")
     public String root(HttpSession session) throws Exception {
-        if (service.existe() && service.getCle(session) != null) {
+        if ((service.existe() && service.getCle(session) != null)
+                || session.getAttribute("freelance") != null) {
             return "redirect:/accueil";
         }
         return "redirect:/login";
@@ -28,6 +29,9 @@ public class LoginController {
         model.addAttribute("premierLancement", premierLancement);
         model.addAttribute("title", "Connexion");
         session.removeAttribute("aesKey");
+        session.removeAttribute("freelance");
+        session.removeAttribute("freelanceEmail");
+        session.removeAttribute("freelanceEnAttente");
         return "login";
     }
 
@@ -52,6 +56,9 @@ public class LoginController {
                 return "login";
             }
         }
+        session.removeAttribute("freelance");
+        session.removeAttribute("freelanceEmail");
+        session.removeAttribute("freelanceEnAttente");
         return "redirect:/accueil";
     }
 

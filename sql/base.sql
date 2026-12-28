@@ -47,3 +47,16 @@ CREATE TABLE IF NOT EXISTS coffre (
     sel VARCHAR(50) NOT NULL,
     controle VARCHAR(255) NOT NULL
 );
+
+-- comptes freelance : acces sans cle maitre via code recu par email
+CREATE TABLE IF NOT EXISTS freelance (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    email VARCHAR(190) NOT NULL UNIQUE,
+    sel VARCHAR(50) NOT NULL,
+    mot_de_passe VARCHAR(255) NOT NULL,
+    code_sel VARCHAR(50),
+    code_hash VARCHAR(255),
+    code_expire DATETIME,
+    actif TINYINT(1) NOT NULL DEFAULT 0,
+    date_creation TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);

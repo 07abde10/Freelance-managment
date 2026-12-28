@@ -241,6 +241,10 @@ input::placeholder { color: var(--muted); }
 .box .btn { width: 100%; }
 .box-text { margin-bottom: 24px; color: var(--muted); font-size: 14px; }
 .alert { margin-bottom: 16px; color: var(--red); font-size: 14px; font-weight: 500; }
+.box-title { margin-bottom: 8px; font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
+.box-alt { margin-top: 20px; text-align: center; color: var(--muted); font-size: 14px; }
+.box-alt a { color: var(--accent); font-weight: 600; }
+.box-alt a:hover { text-decoration: underline; }
 
 /* Mobile */
 @media (max-width: 760px) {

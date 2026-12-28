@@ -26,7 +26,8 @@ public class TransactionController {
     private final ProjetService projetService = new ProjetService();
 
     private boolean autorise(HttpSession session) {
-        return session != null && session.getAttribute("aesKey") != null;
+        return session != null
+                && (session.getAttribute("aesKey") != null || session.getAttribute("freelance") != null);
     }
 
     @GetMapping

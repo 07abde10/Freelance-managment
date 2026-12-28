@@ -19,6 +19,8 @@
             </div>
             <button type="submit" class="btn btn-primary" th:text="${premierLancement ? 'Créer le coffre' : 'Ouvrir'}">Ouvrir</button>
         </form>
+
+        <p class="box-alt" th:unless="${premierLancement}"><a th:href="@{/freelance}">Vous n'avez pas de clé ? Accès freelance</a></p>
     </main>
 </body>
 </html>

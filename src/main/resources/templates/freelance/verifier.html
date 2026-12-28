@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/header :: head}"></head>
+<body class="centered">
+    <main class="box">
+        <span th:replace="~{fragments/header :: logo}"></span>
+
+        <h1 class="box-title">Code d'accès</h1>
+        <p class="box-text" th:if="${info}" th:text="${info}"></p>
+        <p class="box-text" th:unless="${info}">Un code a été envoyé à <strong th:text="${email}">vous@exemple.com</strong>.</p>
+        <p class="alert" role="alert" th:if="${erreur}" th:text="${erreur}"></p>
+
+        <form th:action="@{/freelance/verifier}" method="post">
+            <div class="field">
+                <label for="code">Code reçu par email</label>
+                <input type="text" id="code" name="code" placeholder="Freelancer482!" maxlength="14" autocomplete="one-time-code" required autofocus/>
+                <p class="hint">Format : Freelancer + 3 chiffres + 1 symbole (ex. Freelancer482!).</p>
+            </div>
+            <button type="submit" class="btn btn-primary">Valider le code</button>
+        </form>
+
+        <p class="box-alt"><a th:href="@{/freelance}">Recevoir un nouveau code</a></p>
+    </main>
+</body>
+</html>

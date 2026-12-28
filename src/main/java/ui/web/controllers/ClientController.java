@@ -20,7 +20,8 @@ public class ClientController {
     private final ClientService service = new ClientService();
 
     private boolean autorise(HttpSession session) {
-        return session != null && session.getAttribute("aesKey") != null;
+        return session != null
+                && (session.getAttribute("aesKey") != null || session.getAttribute("freelance") != null);
     }
 
     @GetMapping

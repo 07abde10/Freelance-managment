@@ -20,7 +20,8 @@ public class AccueilController {
     private final TransactionService transactionService = new TransactionService();
 
     private boolean autorise(HttpSession session) {
-        return session != null && session.getAttribute("aesKey") != null;
+        return session != null
+                && (session.getAttribute("aesKey") != null || session.getAttribute("freelance") != null);
     }
 
     @GetMapping("/accueil")
