@@ -39,8 +39,7 @@ public class StatsController {
     private final ClientService clientService = new ClientService();
 
     private boolean autorise(HttpSession session) {
-        return session != null
-                && (session.getAttribute("aesKey") != null || session.getAttribute("freelance") != null);
+        return Contexte.connecte(session);
     }
 
     @GetMapping("/stats")
@@ -48,10 +47,11 @@ public class StatsController {
         if (!autorise(session)) {
             return "redirect:/login";
         }
+        Integer proprietaire = Contexte.proprietaire(session);
         model.addAttribute("title", "Stats");
 
-        BigDecimal revenus = transactionService.totalRevenus();
-        BigDecimal depenses = transactionService.totalDepenses();
+        BigDecimal revenus = transactionService.totalRevenus(proprietaire);
+        BigDecimal depenses = transactionService.totalDepenses(proprietaire);
         BigDecimal solde = revenus.subtract(depenses);
         BigDecimal marge = BigDecimal.ZERO;
         if (revenus.compareTo(BigDecimal.ZERO) > 0) {
@@ -63,9 +63,9 @@ public class StatsController {
         model.addAttribute("solde", solde);
         model.addAttribute("marge", marge);
 
-        List<Transaction> transactions = transactionService.lister();
-        List<Projet> projets = projetService.lister();
-        List<Client> clients = clientService.lister();
+        List<Transaction> transactions = transactionService.lister(proprietaire);
+        List<Projet> projets = projetService.lister(proprietaire);
+        List<Client> clients = clientService.lister(proprietaire);
 
         Map<Integer, String> projetNoms = new HashMap<>();
         for (Projet p : projets) {

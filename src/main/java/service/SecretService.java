@@ -10,30 +10,30 @@ public class SecretService {
 
     private SecretDAO dao = new SecretDAO();
 
-    public void ajouter(Secret s, SecretKey key) throws Exception {
+    public void ajouter(Secret s, SecretKey key, Integer proprietaire) throws Exception {
         verifier(s);
-        dao.ajouter(copieChiffree(s, key));
+        dao.ajouter(copieChiffree(s, key), proprietaire);
     }
 
-    public void modifier(Secret s, SecretKey key) throws Exception {
+    public void modifier(Secret s, SecretKey key, Integer proprietaire) throws Exception {
         verifier(s);
-        dao.modifier(copieChiffree(s, key));
+        dao.modifier(copieChiffree(s, key), proprietaire);
     }
 
-    public void supprimer(int id) throws Exception {
-        dao.supprimer(id);
+    public void supprimer(int id, Integer proprietaire) throws Exception {
+        dao.supprimer(id, proprietaire);
     }
 
-    public Secret trouverParId(int id, SecretKey key) throws Exception {
-        Secret s = dao.trouverParId(id);
+    public Secret trouverParId(int id, SecretKey key, Integer proprietaire) throws Exception {
+        Secret s = dao.trouverParId(id, proprietaire);
         if (s != null) {
             s.setValeur(Crypto.dechiffrer(key, s.getValeur()));
         }
         return s;
     }
 
-    public List<Secret> lister(SecretKey key) throws Exception {
-        List<Secret> liste = dao.lister();
+    public List<Secret> lister(SecretKey key, Integer proprietaire) throws Exception {
+        List<Secret> liste = dao.lister(proprietaire);
         for (Secret s : liste) {
             s.setValeur(Crypto.dechiffrer(key, s.getValeur()));
         }

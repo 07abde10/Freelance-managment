@@ -13,43 +13,48 @@ import util.Connexion;
 public class SecretDAO implements DAO<Secret> {
 
     @Override
-    public void ajouter(Secret s) throws SQLException {
-        String sql = "INSERT INTO secret (titre, type, identifiant, valeur, projet_id) VALUES (?, ?, ?, ?, ?)";
+    public void ajouter(Secret s, Integer proprietaire) throws SQLException {
+        String sql = "INSERT INTO secret (titre, type, identifiant, valeur, projet_id, freelance_id) "
+                + "VALUES (?, ?, ?, ?, ?, ?)";
         try (Connection con = Connexion.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
             remplir(ps, s);
+            ProprietaireSql.set(ps, 6, proprietaire);
             ps.executeUpdate();
         }
     }
 
     @Override
-    public void modifier(Secret s) throws SQLException {
+    public void modifier(Secret s, Integer proprietaire) throws SQLException {
         String sql = "UPDATE secret SET titre = ?, type = ?, identifiant = ?, valeur = ?, "
-                + "projet_id = ? WHERE id = ?";
+                + "projet_id = ? WHERE id = ? AND freelance_id <=> ?";
         try (Connection con = Connexion.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
             remplir(ps, s);
             ps.setInt(6, s.getId());
+            ProprietaireSql.set(ps, 7, proprietaire);
             ps.executeUpdate();
         }
     }
 
     @Override
-    public void supprimer(int id) throws SQLException {
-        String sql = "DELETE FROM secret WHERE id = ?";
+    public void supprimer(int id, Integer proprietaire) throws SQLException {
+        String sql = "DELETE FROM secret WHERE id = ? AND freelance_id <=> ?";
         try (Connection con = Connexion.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setInt(1, id);
+            ProprietaireSql.set(ps, 2, proprietaire);
             ps.executeUpdate();
         }
     }
 
     @Override
-    public Secret trouverParId(int id) throws SQLException {
-        String sql = "SELECT * FROM secret WHERE id = ?";
+    public Secret trouverParId(int id, Integer proprietaire) throws SQLException {
+        String sql = "SELECT * FROM secret WHERE id = ? AND freelance_id <=> ?";
         try (Connection con = Connexion.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setInt(1, id);
+            ProprietaireSql.set(ps, 2, proprietaire);
             ResultSet rs = ps.executeQuery();
             if (rs.next()) {
                 return lireLigne(rs);
@@ -59,11 +64,12 @@ public class SecretDAO implements DAO<Secret> {
     }
 
     @Override
-    public List<Secret> lister() throws SQLException {
+    public List<Secret> lister(Integer proprietaire) throws SQLException {
         List<Secret> liste = new ArrayList<>();
-        String sql = "SELECT * FROM secret ORDER BY titre";
+        String sql = "SELECT * FROM secret WHERE freelance_id <=> ? ORDER BY titre";
         try (Connection con = Connexion.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
+            ProprietaireSql.set(ps, 1, proprietaire);
             ResultSet rs = ps.executeQuery();
             while (rs.next()) {
                 liste.add(lireLigne(rs));

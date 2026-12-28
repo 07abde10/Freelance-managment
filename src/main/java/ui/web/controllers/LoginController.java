@@ -32,6 +32,7 @@ public class LoginController {
         session.removeAttribute("freelance");
         session.removeAttribute("freelanceEmail");
         session.removeAttribute("freelanceEnAttente");
+        session.removeAttribute("freelanceCleEnAttente");
         return "login";
     }
 
@@ -59,6 +60,7 @@ public class LoginController {
         session.removeAttribute("freelance");
         session.removeAttribute("freelanceEmail");
         session.removeAttribute("freelanceEnAttente");
+        session.removeAttribute("freelanceCleEnAttente");
         return "redirect:/accueil";
     }
 

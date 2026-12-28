@@ -8,6 +8,7 @@ public class Freelance {
     private int id;
     private String email;
     private String sel;
+    private String selCle;
     private String motDePasse;
     private String codeSel;
     private String codeHash;
@@ -17,9 +18,10 @@ public class Freelance {
     public Freelance() {
     }
 
-    public Freelance(String email, String sel, String motDePasse, boolean actif) {
+    public Freelance(String email, String sel, String selCle, String motDePasse, boolean actif) {
         this.email = email;
         this.sel = sel;
+        this.selCle = selCle;
         this.motDePasse = motDePasse;
         this.actif = actif;
     }
@@ -32,6 +34,9 @@ public class Freelance {
 
     public String getSel() { return sel; }
     public void setSel(String sel) { this.sel = sel; }
+
+    public String getSelCle() { return selCle; }
+    public void setSelCle(String selCle) { this.selCle = selCle; }
 
     public String getMotDePasse() { return motDePasse; }
     public void setMotDePasse(String motDePasse) { this.motDePasse = motDePasse; }

@@ -1,6 +1,7 @@
 package ui.web.controllers;
 
 import jakarta.servlet.http.HttpSession;
+import javax.crypto.SecretKey;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.ObjectProvider;
@@ -21,6 +22,7 @@ public class FreelanceController {
 
     private static final Logger log = LoggerFactory.getLogger(FreelanceController.class);
     private static final String SESSION_ATTENTE = "freelanceEnAttente";
+    private static final String SESSION_CLE_ATTENTE = "freelanceCleEnAttente";
 
     private final FreelanceService service = new FreelanceService();
     private final ObjectProvider<JavaMailSender> mailSenders;
@@ -49,6 +51,7 @@ public class FreelanceController {
             FreelanceService.CodeEnvoye envoi = service.demanderCode(email, motDePasse);
             boolean envoye = envoyerCode(envoi.email(), envoi.code());
             session.setAttribute(SESSION_ATTENTE, envoi.email());
+            session.setAttribute(SESSION_CLE_ATTENTE, envoi.cleDonnees());
             redirect.addFlashAttribute("info", envoye
                     ? "Un code d'accès a été envoyé à " + envoi.email() + "."
                     : "SMTP n'est pas configuré : le code a été écrit dans les logs de l'application.");
@@ -79,6 +82,13 @@ public class FreelanceController {
         if (email == null) {
             return "redirect:/freelance";
         }
+        SecretKey cleEnAttente = (SecretKey) session.getAttribute(SESSION_CLE_ATTENTE);
+        if (cleEnAttente == null) {
+            model.addAttribute("title", "Code d'accès");
+            model.addAttribute("email", email);
+            model.addAttribute("erreur", "Session expirée. Demandez un nouveau code.");
+            return "freelance/verifier";
+        }
         String codeNettoye = code != null ? code.trim() : "";
         if (!service.formatCodeValide(codeNettoye)) {
             model.addAttribute("title", "Code d'accès");
@@ -95,7 +105,8 @@ public class FreelanceController {
         }
         Freelance f = service.trouverParEmail(email);
         session.removeAttribute(SESSION_ATTENTE);
-        session.removeAttribute("aesKey");
+        session.removeAttribute(SESSION_CLE_ATTENTE);
+        session.setAttribute("aesKey", cleEnAttente);
         session.setAttribute("freelance", f.getId());
         session.setAttribute("freelanceEmail", f.getEmail());
         return "redirect:/accueil";

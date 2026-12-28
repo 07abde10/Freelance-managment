@@ -11,16 +11,23 @@
         <form th:action="@{/login}" method="post">
             <div class="field">
                 <label for="motDePasse">Mot de passe maître</label>
-                <input type="password" id="motDePasse" name="motDePasse" th:attr="minlength=${premierLancement ? 8 : null}, autocomplete=${premierLancement ? 'new-password' : 'current-password'}" required autofocus/>
+                <div class="input-action">
+                    <input type="password" id="motDePasse" name="motDePasse" th:attr="minlength=${premierLancement ? 8 : null}, autocomplete=${premierLancement ? 'new-password' : 'current-password'}" required autofocus/>
+                    <button type="button" class="input-action-btn" data-afficher="motDePasse" aria-controls="motDePasse" aria-pressed="false">Afficher</button>
+                </div>
             </div>
             <div class="field" th:if="${premierLancement}">
                 <label for="confirmation">Confirmer le mot de passe</label>
-                <input type="password" id="confirmation" name="confirmation" autocomplete="new-password" required/>
+                <div class="input-action">
+                    <input type="password" id="confirmation" name="confirmation" autocomplete="new-password" required/>
+                    <button type="button" class="input-action-btn" data-afficher="confirmation" aria-controls="confirmation" aria-pressed="false">Afficher</button>
+                </div>
             </div>
             <button type="submit" class="btn btn-primary" th:text="${premierLancement ? 'Créer le coffre' : 'Ouvrir'}">Ouvrir</button>
         </form>
 
         <p class="box-alt" th:unless="${premierLancement}"><a th:href="@{/freelance}">Vous n'avez pas de clé ? Accès freelance</a></p>
     </main>
+    <script th:src="@{/js/mot-de-passe.js}"></script>
 </body>
 </html>

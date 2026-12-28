@@ -20,8 +20,7 @@ public class AccueilController {
     private final TransactionService transactionService = new TransactionService();
 
     private boolean autorise(HttpSession session) {
-        return session != null
-                && (session.getAttribute("aesKey") != null || session.getAttribute("freelance") != null);
+        return Contexte.connecte(session);
     }
 
     @GetMapping("/accueil")
@@ -29,20 +28,21 @@ public class AccueilController {
         if (!autorise(session)) {
             return "redirect:/login";
         }
+        Integer proprietaire = Contexte.proprietaire(session);
 
         model.addAttribute("title", "Tableau de bord");
-        BigDecimal revenus = transactionService.totalRevenus();
-        BigDecimal depenses = transactionService.totalDepenses();
+        BigDecimal revenus = transactionService.totalRevenus(proprietaire);
+        BigDecimal depenses = transactionService.totalDepenses(proprietaire);
         model.addAttribute("revenus", revenus);
         model.addAttribute("depenses", depenses);
         model.addAttribute("solde", revenus.subtract(depenses));
 
-        List<Projet> projets = projetService.lister();
+        List<Projet> projets = projetService.lister(proprietaire);
         Map<Integer, BigDecimal> revenusProjet = new HashMap<>();
         Map<Integer, BigDecimal> depensesProjet = new HashMap<>();
         for (Projet p : projets) {
-            revenusProjet.put(p.getId(), transactionService.revenusProjet(p.getId()));
-            depensesProjet.put(p.getId(), transactionService.depensesProjet(p.getId()));
+            revenusProjet.put(p.getId(), transactionService.revenusProjet(p.getId(), proprietaire));
+            depensesProjet.put(p.getId(), transactionService.depensesProjet(p.getId(), proprietaire));
         }
         model.addAttribute("revenusProjet", revenusProjet);
         model.addAttribute("depensesProjet", depensesProjet);

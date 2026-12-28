@@ -8,26 +8,26 @@ public class ClientService {
 
     private ClientDAO dao = new ClientDAO();
 
-    public void ajouter(Client c) throws Exception {
+    public void ajouter(Client c, Integer proprietaire) throws Exception {
         verifier(c);
-        dao.ajouter(c);
+        dao.ajouter(c, proprietaire);
     }
 
-    public void modifier(Client c) throws Exception {
+    public void modifier(Client c, Integer proprietaire) throws Exception {
         verifier(c);
-        dao.modifier(c);
+        dao.modifier(c, proprietaire);
     }
 
-    public void supprimer(int id) throws Exception {
-        dao.supprimer(id);
+    public void supprimer(int id, Integer proprietaire) throws Exception {
+        dao.supprimer(id, proprietaire);
     }
 
-    public Client trouverParId(int id) throws Exception {
-        return dao.trouverParId(id);
+    public Client trouverParId(int id, Integer proprietaire) throws Exception {
+        return dao.trouverParId(id, proprietaire);
     }
 
-    public List<Client> lister() throws Exception {
-        return dao.lister();
+    public List<Client> lister(Integer proprietaire) throws Exception {
+        return dao.lister(proprietaire);
     }
 
     private void verifier(Client c) throws Exception {

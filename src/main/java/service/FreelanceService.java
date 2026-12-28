@@ -6,6 +6,7 @@ import java.security.SecureRandom;
 import java.time.LocalDateTime;
 import java.util.Base64;
 import java.util.regex.Pattern;
+import javax.crypto.SecretKey;
 import model.Freelance;
 import util.Crypto;
 
@@ -19,7 +20,9 @@ public class FreelanceService {
     private final FreelanceDAO dao = new FreelanceDAO();
     private final SecureRandom random = new SecureRandom();
 
-    public record CodeEnvoye(String email, String code) {
+    // La cle de donnees est derivee du mot de passe + sel_cle du compte.
+    // Elle n'est jamais stockee en clair et dechiffre uniquement les secrets du compte.
+    public record CodeEnvoye(String email, String code, SecretKey cleDonnees) {
     }
 
     public String normaliserEmail(String email) {
@@ -42,17 +45,19 @@ public class FreelanceService {
         Freelance f = dao.trouverParEmail(emailNormalise);
         if (f == null) {
             String sel = Crypto.genererSel();
-            dao.ajouter(new Freelance(emailNormalise, sel, hacher(motDePasse, sel), false));
+            String selCle = Crypto.genererSel();
+            dao.ajouter(new Freelance(emailNormalise, sel, selCle, hacher(motDePasse, sel), false));
             f = dao.trouverParEmail(emailNormalise);
         } else if (!verifier(motDePasse, f.getSel(), f.getMotDePasse())) {
             throw new IllegalArgumentException("Email ou mot de passe incorrect.");
         }
 
+        SecretKey cleDonnees = Crypto.creerCle(motDePasse.toCharArray(), f.getSelCle());
         String code = genererCode();
         String codeSel = Crypto.genererSel();
         dao.enregistrerCode(f.getId(), codeSel, hacher(code, codeSel),
                 LocalDateTime.now().plusMinutes(VALIDITE_MINUTES));
-        return new CodeEnvoye(emailNormalise, code);
+        return new CodeEnvoye(emailNormalise, code, cleDonnees);
     }
 
     public boolean verifierCode(String email, String code) throws Exception {

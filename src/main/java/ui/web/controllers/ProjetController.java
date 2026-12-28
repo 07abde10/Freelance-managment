@@ -1,7 +1,6 @@
 package ui.web.controllers;
 
 import java.math.BigDecimal;
-import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -27,16 +26,16 @@ public class ProjetController {
     private final ClientService clientService = new ClientService();
 
     private boolean autorise(HttpSession session) {
-        return session != null
-                && (session.getAttribute("aesKey") != null || session.getAttribute("freelance") != null);
+        return Contexte.connecte(session);
     }
 
     @GetMapping
     public String lister(Model model, HttpSession session) throws Exception {
         if (!autorise(session)) return "redirect:/login";
+        Integer proprietaire = Contexte.proprietaire(session);
         model.addAttribute("title", "Projets");
-        List<Projet> projets = service.lister();
-        List<Client> clients = clientService.lister();
+        List<Projet> projets = service.lister(proprietaire);
+        List<Client> clients = clientService.lister(proprietaire);
         Map<Integer, String> clientNoms = new HashMap<>();
         for (Client c : clients) {
             clientNoms.put(c.getId(), c.getNom());
@@ -51,13 +50,16 @@ public class ProjetController {
     public String form(@RequestParam(name = "id", required = false) Integer id,
                        Model model, HttpSession session) throws Exception {
         if (!autorise(session)) return "redirect:/login";
+        Integer proprietaire = Contexte.proprietaire(session);
         if (id != null) {
-            model.addAttribute("projet", service.trouverParId(id));
+            Projet projet = service.trouverParId(id, proprietaire);
+            if (projet == null) return "redirect:/projets";
+            model.addAttribute("projet", projet);
         } else {
             model.addAttribute("projet", new Projet(
                     0, "", "", BigDecimal.ZERO, "En attente", null, null));
         }
-        model.addAttribute("clients", clientService.lister());
+        model.addAttribute("clients", clientService.lister(proprietaire));
         model.addAttribute("statuts", new String[]{"En attente", "En cours", "Terminé"});
         return "projets/form";
     }
@@ -72,13 +74,17 @@ public class ProjetController {
                        @RequestParam(name = "clientId", required = false) Integer clientId,
                        HttpSession session) throws Exception {
         if (!autorise(session)) return "redirect:/login";
+        Integer proprietaire = Contexte.proprietaire(session);
+        if (clientId != null && clientService.trouverParId(clientId, proprietaire) == null) {
+            clientId = null;
+        }
         Projet p = new Projet(id == null ? 0 : id, nom, description,
                 Outils.lireMontant(budget), statut,
                 Outils.lireDate(dateLimite), clientId);
         if (p.getId() == 0) {
-            service.ajouter(p);
+            service.ajouter(p, proprietaire);
         } else {
-            service.modifier(p);
+            service.modifier(p, proprietaire);
         }
         return "redirect:/projets";
     }
@@ -86,7 +92,7 @@ public class ProjetController {
     @PostMapping("/delete/{id}")
     public String delete(@PathVariable int id, HttpSession session) throws Exception {
         if (!autorise(session)) return "redirect:/login";
-        service.supprimer(id);
+        service.supprimer(id, Contexte.proprietaire(session));
         return "redirect:/projets";
     }
 }

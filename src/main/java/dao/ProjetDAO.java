@@ -13,44 +13,48 @@ import util.Connexion;
 public class ProjetDAO implements DAO<Projet> {
 
     @Override
-    public void ajouter(Projet p) throws SQLException {
-        String sql = "INSERT INTO projet (nom, description, budget, statut, date_limite, client_id) "
-                + "VALUES (?, ?, ?, ?, ?, ?)";
+    public void ajouter(Projet p, Integer proprietaire) throws SQLException {
+        String sql = "INSERT INTO projet (nom, description, budget, statut, date_limite, client_id, freelance_id) "
+                + "VALUES (?, ?, ?, ?, ?, ?, ?)";
         try (Connection con = Connexion.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
             remplir(ps, p);
+            ProprietaireSql.set(ps, 7, proprietaire);
             ps.executeUpdate();
         }
     }
 
     @Override
-    public void modifier(Projet p) throws SQLException {
+    public void modifier(Projet p, Integer proprietaire) throws SQLException {
         String sql = "UPDATE projet SET nom = ?, description = ?, budget = ?, statut = ?, "
-                + "date_limite = ?, client_id = ? WHERE id = ?";
+                + "date_limite = ?, client_id = ? WHERE id = ? AND freelance_id <=> ?";
         try (Connection con = Connexion.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
             remplir(ps, p);
             ps.setInt(7, p.getId());
+            ProprietaireSql.set(ps, 8, proprietaire);
             ps.executeUpdate();
         }
     }
 
     @Override
-    public void supprimer(int id) throws SQLException {
-        String sql = "DELETE FROM projet WHERE id = ?";
+    public void supprimer(int id, Integer proprietaire) throws SQLException {
+        String sql = "DELETE FROM projet WHERE id = ? AND freelance_id <=> ?";
         try (Connection con = Connexion.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setInt(1, id);
+            ProprietaireSql.set(ps, 2, proprietaire);
             ps.executeUpdate();
         }
     }
 
     @Override
-    public Projet trouverParId(int id) throws SQLException {
-        String sql = "SELECT * FROM projet WHERE id = ?";
+    public Projet trouverParId(int id, Integer proprietaire) throws SQLException {
+        String sql = "SELECT * FROM projet WHERE id = ? AND freelance_id <=> ?";
         try (Connection con = Connexion.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setInt(1, id);
+            ProprietaireSql.set(ps, 2, proprietaire);
             ResultSet rs = ps.executeQuery();
             if (rs.next()) {
                 return lireLigne(rs);
@@ -60,11 +64,12 @@ public class ProjetDAO implements DAO<Projet> {
     }
 
     @Override
-    public List<Projet> lister() throws SQLException {
+    public List<Projet> lister(Integer proprietaire) throws SQLException {
         List<Projet> liste = new ArrayList<>();
-        String sql = "SELECT * FROM projet ORDER BY nom";
+        String sql = "SELECT * FROM projet WHERE freelance_id <=> ? ORDER BY nom";
         try (Connection con = Connexion.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
+            ProprietaireSql.set(ps, 1, proprietaire);
             ResultSet rs = ps.executeQuery();
             while (rs.next()) {
                 liste.add(lireLigne(rs));

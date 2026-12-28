@@ -26,13 +26,14 @@ public class FreelanceDAO {
     }
 
     public void ajouter(Freelance f) throws SQLException {
-        String sql = "INSERT INTO freelance (email, sel, mot_de_passe, actif) VALUES (?, ?, ?, ?)";
+        String sql = "INSERT INTO freelance (email, sel, sel_cle, mot_de_passe, actif) VALUES (?, ?, ?, ?, ?)";
         try (Connection con = Connexion.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setString(1, f.getEmail());
             ps.setString(2, f.getSel());
-            ps.setString(3, f.getMotDePasse());
-            ps.setBoolean(4, f.isActif());
+            ps.setString(3, f.getSelCle());
+            ps.setString(4, f.getMotDePasse());
+            ps.setBoolean(5, f.isActif());
             ps.executeUpdate();
         }
     }
@@ -65,6 +66,7 @@ public class FreelanceDAO {
         f.setId(rs.getInt("id"));
         f.setEmail(rs.getString("email"));
         f.setSel(rs.getString("sel"));
+        f.setSelCle(rs.getString("sel_cle"));
         f.setMotDePasse(rs.getString("mot_de_passe"));
         f.setCodeSel(rs.getString("code_sel"));
         f.setCodeHash(rs.getString("code_hash"));

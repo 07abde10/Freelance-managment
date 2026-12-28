@@ -14,44 +14,48 @@ import util.Connexion;
 public class TransactionDAO implements DAO<Transaction> {
 
     @Override
-    public void ajouter(Transaction t) throws SQLException {
-        String sql = "INSERT INTO transactions (type, montant, date_transaction, description, projet_id) "
-                + "VALUES (?, ?, ?, ?, ?)";
+    public void ajouter(Transaction t, Integer proprietaire) throws SQLException {
+        String sql = "INSERT INTO transactions (type, montant, date_transaction, description, projet_id, freelance_id) "
+                + "VALUES (?, ?, ?, ?, ?, ?)";
         try (Connection con = Connexion.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
             remplir(ps, t);
+            ProprietaireSql.set(ps, 6, proprietaire);
             ps.executeUpdate();
         }
     }
 
     @Override
-    public void modifier(Transaction t) throws SQLException {
+    public void modifier(Transaction t, Integer proprietaire) throws SQLException {
         String sql = "UPDATE transactions SET type = ?, montant = ?, date_transaction = ?, "
-                + "description = ?, projet_id = ? WHERE id = ?";
+                + "description = ?, projet_id = ? WHERE id = ? AND freelance_id <=> ?";
         try (Connection con = Connexion.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
             remplir(ps, t);
             ps.setInt(6, t.getId());
+            ProprietaireSql.set(ps, 7, proprietaire);
             ps.executeUpdate();
         }
     }
 
     @Override
-    public void supprimer(int id) throws SQLException {
-        String sql = "DELETE FROM transactions WHERE id = ?";
+    public void supprimer(int id, Integer proprietaire) throws SQLException {
+        String sql = "DELETE FROM transactions WHERE id = ? AND freelance_id <=> ?";
         try (Connection con = Connexion.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setInt(1, id);
+            ProprietaireSql.set(ps, 2, proprietaire);
             ps.executeUpdate();
         }
     }
 
     @Override
-    public Transaction trouverParId(int id) throws SQLException {
-        String sql = "SELECT * FROM transactions WHERE id = ?";
+    public Transaction trouverParId(int id, Integer proprietaire) throws SQLException {
+        String sql = "SELECT * FROM transactions WHERE id = ? AND freelance_id <=> ?";
         try (Connection con = Connexion.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setInt(1, id);
+            ProprietaireSql.set(ps, 2, proprietaire);
             ResultSet rs = ps.executeQuery();
             if (rs.next()) {
                 return lireLigne(rs);
@@ -61,11 +65,13 @@ public class TransactionDAO implements DAO<Transaction> {
     }
 
     @Override
-    public List<Transaction> lister() throws SQLException {
+    public List<Transaction> lister(Integer proprietaire) throws SQLException {
         List<Transaction> liste = new ArrayList<>();
-        String sql = "SELECT * FROM transactions ORDER BY date_transaction DESC, id DESC";
+        String sql = "SELECT * FROM transactions WHERE freelance_id <=> ? "
+                + "ORDER BY date_transaction DESC, id DESC";
         try (Connection con = Connexion.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
+            ProprietaireSql.set(ps, 1, proprietaire);
             ResultSet rs = ps.executeQuery();
             while (rs.next()) {
                 liste.add(lireLigne(rs));
@@ -74,12 +80,14 @@ public class TransactionDAO implements DAO<Transaction> {
         return liste;
     }
 
-    // Total de tous les revenus ou de toutes les depenses
-    public BigDecimal total(String type) throws SQLException {
-        String sql = "SELECT COALESCE(SUM(montant), 0) FROM transactions WHERE type = ?";
+    // Total des revenus ou des depenses d'un proprietaire
+    public BigDecimal total(String type, Integer proprietaire) throws SQLException {
+        String sql = "SELECT COALESCE(SUM(montant), 0) FROM transactions "
+                + "WHERE type = ? AND freelance_id <=> ?";
         try (Connection con = Connexion.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setString(1, type);
+            ProprietaireSql.set(ps, 2, proprietaire);
             ResultSet rs = ps.executeQuery();
             rs.next();
             return rs.getBigDecimal(1);
@@ -87,12 +95,14 @@ public class TransactionDAO implements DAO<Transaction> {
     }
 
     // La meme chose pour un seul projet
-    public BigDecimal totalProjet(String type, int projetId) throws SQLException {
-        String sql = "SELECT COALESCE(SUM(montant), 0) FROM transactions WHERE type = ? AND projet_id = ?";
+    public BigDecimal totalProjet(String type, int projetId, Integer proprietaire) throws SQLException {
+        String sql = "SELECT COALESCE(SUM(montant), 0) FROM transactions "
+                + "WHERE type = ? AND projet_id = ? AND freelance_id <=> ?";
         try (Connection con = Connexion.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setString(1, type);
             ps.setInt(2, projetId);
+            ProprietaireSql.set(ps, 3, proprietaire);
             ResultSet rs = ps.executeQuery();
             rs.next();
             return rs.getBigDecimal(1);

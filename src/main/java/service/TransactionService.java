@@ -9,42 +9,42 @@ public class TransactionService {
 
     private TransactionDAO dao = new TransactionDAO();
 
-    public void ajouter(Transaction t) throws Exception {
+    public void ajouter(Transaction t, Integer proprietaire) throws Exception {
         verifier(t);
-        dao.ajouter(t);
+        dao.ajouter(t, proprietaire);
     }
 
-    public void modifier(Transaction t) throws Exception {
+    public void modifier(Transaction t, Integer proprietaire) throws Exception {
         verifier(t);
-        dao.modifier(t);
+        dao.modifier(t, proprietaire);
     }
 
-    public void supprimer(int id) throws Exception {
-        dao.supprimer(id);
+    public void supprimer(int id, Integer proprietaire) throws Exception {
+        dao.supprimer(id, proprietaire);
     }
 
-    public Transaction trouverParId(int id) throws Exception {
-        return dao.trouverParId(id);
+    public Transaction trouverParId(int id, Integer proprietaire) throws Exception {
+        return dao.trouverParId(id, proprietaire);
     }
 
-    public List<Transaction> lister() throws Exception {
-        return dao.lister();
+    public List<Transaction> lister(Integer proprietaire) throws Exception {
+        return dao.lister(proprietaire);
     }
 
-    public BigDecimal totalRevenus() throws Exception {
-        return dao.total("Revenu");
+    public BigDecimal totalRevenus(Integer proprietaire) throws Exception {
+        return dao.total("Revenu", proprietaire);
     }
 
-    public BigDecimal totalDepenses() throws Exception {
-        return dao.total("Depense");
+    public BigDecimal totalDepenses(Integer proprietaire) throws Exception {
+        return dao.total("Depense", proprietaire);
     }
 
-    public BigDecimal revenusProjet(int projetId) throws Exception {
-        return dao.totalProjet("Revenu", projetId);
+    public BigDecimal revenusProjet(int projetId, Integer proprietaire) throws Exception {
+        return dao.totalProjet("Revenu", projetId, proprietaire);
     }
 
-    public BigDecimal depensesProjet(int projetId) throws Exception {
-        return dao.totalProjet("Depense", projetId);
+    public BigDecimal depensesProjet(int projetId, Integer proprietaire) throws Exception {
+        return dao.totalProjet("Depense", projetId, proprietaire);
     }
 
     private void verifier(Transaction t) throws Exception {

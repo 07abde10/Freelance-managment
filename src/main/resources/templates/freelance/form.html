@@ -16,7 +16,10 @@
             </div>
             <div class="field">
                 <label for="motDePasse">Mot de passe</label>
-                <input type="password" id="motDePasse" name="motDePasse" minlength="8" autocomplete="current-password" required/>
+                <div class="input-action">
+                    <input type="password" id="motDePasse" name="motDePasse" minlength="8" autocomplete="current-password" required/>
+                    <button type="button" class="input-action-btn" data-afficher="motDePasse" aria-controls="motDePasse" aria-pressed="false">Afficher</button>
+                </div>
                 <p class="hint">8 caractères minimum. Nouveau compte : il sera créé avec ce mot de passe.</p>
             </div>
             <button type="submit" class="btn btn-primary">Recevoir le code</button>
@@ -24,5 +27,6 @@
 
         <p class="box-alt"><a th:href="@{/login}">Retour à la connexion</a></p>
     </main>
+    <script th:src="@{/js/mot-de-passe.js}"></script>
 </body>
 </html>

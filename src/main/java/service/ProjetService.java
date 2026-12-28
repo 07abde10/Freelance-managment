@@ -9,26 +9,26 @@ public class ProjetService {
 
     private ProjetDAO dao = new ProjetDAO();
 
-    public void ajouter(Projet p) throws Exception {
+    public void ajouter(Projet p, Integer proprietaire) throws Exception {
         verifier(p);
-        dao.ajouter(p);
+        dao.ajouter(p, proprietaire);
     }
 
-    public void modifier(Projet p) throws Exception {
+    public void modifier(Projet p, Integer proprietaire) throws Exception {
         verifier(p);
-        dao.modifier(p);
+        dao.modifier(p, proprietaire);
     }
 
-    public void supprimer(int id) throws Exception {
-        dao.supprimer(id);
+    public void supprimer(int id, Integer proprietaire) throws Exception {
+        dao.supprimer(id, proprietaire);
     }
 
-    public Projet trouverParId(int id) throws Exception {
-        return dao.trouverParId(id);
+    public Projet trouverParId(int id, Integer proprietaire) throws Exception {
+        return dao.trouverParId(id, proprietaire);
     }
 
-    public List<Projet> lister() throws Exception {
-        return dao.lister();
+    public List<Projet> lister(Integer proprietaire) throws Exception {
+        return dao.lister(proprietaire);
     }
 
     private void verifier(Projet p) throws Exception {

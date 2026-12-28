@@ -228,6 +228,25 @@ input::placeholder { color: var(--muted); }
 .full { grid-column: 1 / -1; }
 .field label { display: block; margin-bottom: 6px; font-size: 14px; font-weight: 500; }
 .field-label { display: flex; justify-content: space-between; align-items: baseline; }
+.input-action { position: relative; }
+.input-action input:not([type="hidden"]) { padding-right: 82px; }
+.input-action-btn {
+    position: absolute;
+    top: 50%;
+    right: 6px;
+    transform: translateY(-50%);
+    height: 30px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+.input-action-btn:hover { color: var(--text); background: #f3f4f6; }
 .hint { margin-top: 6px; color: var(--muted); font-size: 13px; }
 .form-actions { display: flex; gap: 10px; margin-top: 28px; }
 

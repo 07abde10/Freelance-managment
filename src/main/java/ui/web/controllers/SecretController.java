@@ -14,7 +14,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import model.Secret;
 import model.Projet;
-import service.CoffreService;
 import service.ProjetService;
 import service.SecretService;
 
@@ -24,18 +23,9 @@ public class SecretController {
 
     private final SecretService service = new SecretService();
     private final ProjetService projetService = new ProjetService();
-    private final CoffreService coffreService = new CoffreService();
 
-    // Retourne null si le coffre est deja deverrouille (cle AES en session),
-    // sinon la page vers laquelle rediriger.
-    private String redirection(HttpSession session) {
-        if (session != null && session.getAttribute("aesKey") != null) {
-            return null;
-        }
-        if (session != null && session.getAttribute("freelance") != null) {
-            return "redirect:/secrets/deverrouiller";
-        }
-        return "redirect:/login";
+    private boolean autorise(HttpSession session) {
+        return Contexte.connecte(session);
     }
 
     private SecretKey cle(HttpSession session) {
@@ -44,11 +34,11 @@ public class SecretController {
 
     @GetMapping
     public String lister(Model model, HttpSession session) throws Exception {
-        String redirection = redirection(session);
-        if (redirection != null) return redirection;
+        if (!autorise(session)) return "redirect:/login";
+        Integer proprietaire = Contexte.proprietaire(session);
         model.addAttribute("title", "Secrets");
-        List<Secret> secrets = service.lister(cle(session));
-        List<Projet> projets = projetService.lister();
+        List<Secret> secrets = service.lister(cle(session), proprietaire);
+        List<Projet> projets = projetService.lister(proprietaire);
         Map<Integer, String> projetNoms = new HashMap<>();
         for (Projet p : projets) {
             projetNoms.put(p.getId(), p.getNom());
@@ -62,14 +52,16 @@ public class SecretController {
     @GetMapping("/form")
     public String form(@RequestParam(name = "id", required = false) Integer id,
                        Model model, HttpSession session) throws Exception {
-        String redirection = redirection(session);
-        if (redirection != null) return redirection;
+        if (!autorise(session)) return "redirect:/login";
+        Integer proprietaire = Contexte.proprietaire(session);
         if (id != null) {
-            model.addAttribute("secret", service.trouverParId(id, cle(session)));
+            Secret secret = service.trouverParId(id, cle(session), proprietaire);
+            if (secret == null) return "redirect:/secrets";
+            model.addAttribute("secret", secret);
         } else {
             model.addAttribute("secret", new Secret(0, "", "", "", "", null));
         }
-        model.addAttribute("projets", projetService.lister());
+        model.addAttribute("projets", projetService.lister(proprietaire));
         model.addAttribute("types", new String[]{"Mot de passe", "Clé API", "Base de données", "Autre"});
         return "secrets/form";
     }
@@ -82,55 +74,26 @@ public class SecretController {
                        @RequestParam(name = "valeur") String valeur,
                        @RequestParam(name = "projetId", required = false) Integer projetId,
                        HttpSession session) throws Exception {
-        String redirection = redirection(session);
-        if (redirection != null) return redirection;
+        if (!autorise(session)) return "redirect:/login";
+        Integer proprietaire = Contexte.proprietaire(session);
+        if (projetId != null && projetService.trouverParId(projetId, proprietaire) == null) {
+            projetId = null;
+        }
         Secret s = new Secret(id == null ? 0 : id, titre, type,
                 identifiant != null ? identifiant.trim() : "",
                 valeur, projetId);
         if (s.getId() == 0) {
-            service.ajouter(s, cle(session));
+            service.ajouter(s, cle(session), proprietaire);
         } else {
-            service.modifier(s, cle(session));
+            service.modifier(s, cle(session), proprietaire);
         }
         return "redirect:/secrets";
     }
 
     @PostMapping("/delete/{id}")
     public String delete(@PathVariable int id, HttpSession session) throws Exception {
-        String redirection = redirection(session);
-        if (redirection != null) return redirection;
-        service.supprimer(id);
-        return "redirect:/secrets";
-    }
-
-    @GetMapping("/deverrouiller")
-    public String deverrouillerForm(Model model, HttpSession session) {
-        if (session != null && session.getAttribute("aesKey") != null) {
-            return "redirect:/secrets";
-        }
-        if (session == null || session.getAttribute("freelance") == null) {
-            return "redirect:/login";
-        }
-        model.addAttribute("title", "Déverrouiller les secrets");
-        return "secrets/deverrouiller";
-    }
-
-    @PostMapping("/deverrouiller")
-    public String deverrouiller(@RequestParam(name = "motDePasse") String motDePasse,
-                                Model model, HttpSession session) throws Exception {
-        if (session == null || session.getAttribute("freelance") == null) {
-            return "redirect:/login";
-        }
-        if (!coffreService.existe()) {
-            model.addAttribute("title", "Déverrouiller les secrets");
-            model.addAttribute("erreur", "Aucun mot de passe maître n'est encore configuré.");
-            return "secrets/deverrouiller";
-        }
-        if (!coffreService.ouvrir(motDePasse.toCharArray(), session)) {
-            model.addAttribute("title", "Déverrouiller les secrets");
-            model.addAttribute("erreur", "Mot de passe maître incorrect.");
-            return "secrets/deverrouiller";
-        }
+        if (!autorise(session)) return "redirect:/login";
+        service.supprimer(id, Contexte.proprietaire(session));
         return "redirect:/secrets";
     }
 }
